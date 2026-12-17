@@ -1,1068 +1,659 @@
+
 <!DOCTYPE html>
-<html lang="en">
+<html lang="cs">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<meta name="theme-color" content="#111014">
-<meta name="description" content="Zyqnotes — Your thoughts. Your space. Your notes.">
-<title>Zyqnotes — by Zyqraile</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f5f5f7">
+<title>Zyqnotes</title>
 <style>
 :root{
- --bg:#111014;--side:#17151c;--panel:#1b1921;--panel2:#211e29;
- --text:#f5f3fa;--muted:#9993a5;--border:#302c38;
- --accent:#a78bfa;--accent-hover:#8b5cf6;
- --danger:#f87171;--success:#86efac;
- --radius:13px;--sidebar:265px;--font-size:15px;
- --editor-width:900px;
+ --bg:#f3f4f6;--surface:#fff;--surface2:#f7f7f9;
+ --text:#252631;--muted:#858795;--border:#e5e5ea;
+ --accent:#7565df;--accent-light:#eeeaff;
+ --danger:#d94f5c;--paper:#fff;--shadow:0 3px 20px #20203012;
 }
-[data-theme="light"]{
- --bg:#f5f3f8;--side:#fff;--panel:#fff;--panel2:#f0edf5;
- --text:#211c2b;--muted:#777080;--border:#e4deeb;
- --accent:#8054dc;--accent-hover:#7040cc;
- --danger:#dc5555;--success:#248b59;
+[data-theme=dark]{
+ --bg:#17181d;--surface:#202127;--surface2:#292a32;
+ --text:#ececf1;--muted:#a0a1ae;--border:#373842;
+ --accent:#a394ff;--accent-light:#38334f;
+ --danger:#f17d87;--paper:#24252c;--shadow:0 3px 20px #0003;
 }
 *{box-sizing:border-box}
-html,body{margin:0;width:100%;height:100%;overflow:hidden}
-body{
- background:var(--bg);color:var(--text);
- font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
- font-size:14px;transition:background .2s,color .2s;
-}
-button,input,textarea,select{font:inherit}
-button{color:inherit;cursor:pointer}
-button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{
- outline:2px solid var(--accent);outline-offset:3px
-}
-button:disabled{opacity:.4;cursor:not-allowed}
-svg{width:18px;height:18px;display:block;flex-shrink:0}
-.app{height:100dvh;display:flex;overflow:hidden}
-.sidebar{
- width:var(--sidebar);min-width:var(--sidebar);
- background:var(--side);border-right:1px solid var(--border);
- display:flex;flex-direction:column;z-index:20;
- transition:transform .25s,width .25s,min-width .25s;
- overflow:hidden;
-}
-.sidebar.collapsed{width:0;min-width:0;border:0}
-.brand{
- height:75px;display:flex;align-items:center;padding:0 20px;
- gap:12px;border-bottom:1px solid var(--border);flex-shrink:0;
-}
-.logo{width:39px;height:39px;flex-shrink:0}
-.brand-name{font-weight:750;font-size:19px;letter-spacing:-.7px}
-.brand-by{font-size:10px;color:var(--muted);margin-top:3px}
-.sidebar-inner{padding:16px 12px;overflow-y:auto;flex:1}
-.btn{
- border:1px solid var(--border);background:var(--panel);
- border-radius:9px;padding:9px 12px;display:inline-flex;
- align-items:center;justify-content:center;gap:8px;
- transition:.18s;color:var(--text);
-}
-.btn:hover{background:var(--panel2);border-color:var(--accent)}
-.btn.primary{background:var(--accent);color:#171020;border-color:var(--accent);font-weight:650}
-.btn.primary:hover{background:var(--accent-hover);color:white}
-.btn.icon{width:36px;height:36px;padding:0}
-.btn.danger{color:var(--danger)}
-.new-note{width:100%;height:42px;margin-bottom:16px}
-.search-wrap{position:relative;margin-bottom:18px}
-.search-wrap svg{position:absolute;left:11px;top:11px;color:var(--muted)}
-.search{
- width:100%;height:38px;border:1px solid var(--border);
- background:var(--panel);border-radius:9px;color:var(--text);
- padding:0 35px;font-size:13px;outline:none;
-}
-.search:focus{border-color:var(--accent)}
-.search-shortcut{position:absolute;right:9px;top:10px;color:var(--muted);font-size:10px}
-.nav-label{
- font-size:10px;letter-spacing:1.2px;font-weight:700;
- color:var(--muted);padding:10px 9px 7px;text-transform:uppercase;
-}
-.nav-item{
- width:100%;border:0;background:transparent;color:var(--muted);
- display:flex;align-items:center;gap:11px;padding:10px;
- border-radius:8px;text-align:left;margin-bottom:2px;
-}
-.nav-item:hover,.nav-item.active{background:var(--panel2);color:var(--text)}
-.nav-item.active svg{color:var(--accent)}
-.nav-count{margin-left:auto;font-size:11px}
-.notes-heading{display:flex;justify-content:space-between;align-items:center}
-.notes-heading button{background:none;border:0;color:var(--muted);padding:5px}
-.notes-list{display:flex;flex-direction:column;gap:3px}
-.note-item{
- border:1px solid transparent;background:transparent;border-radius:9px;
- text-align:left;padding:11px 10px;display:block;width:100%;
- min-width:0;
-}
-.note-item:hover{background:var(--panel2)}
-.note-item.active{background:var(--panel2);border-color:var(--border)}
-.note-item-title{font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.note-item-meta{font-size:11px;color:var(--muted);margin-top:5px;display:flex;justify-content:space-between}
-.sidebar-footer{padding:12px;border-top:1px solid var(--border);flex-shrink:0}
-.footer-row{display:flex;align-items:center;justify-content:space-between}
-.version{font-size:10px;color:var(--muted);line-height:1.6}
-.main{flex:1;min-width:0;display:flex;flex-direction:column;overflow:hidden}
+body{margin:0;background:var(--bg);color:var(--text);font:14px Arial,sans-serif}
+button,input,select{font:inherit}
+button{cursor:pointer;color:inherit}
+.app{height:100dvh;display:flex;flex-direction:column;overflow:hidden}
 .topbar{
- height:65px;border-bottom:1px solid var(--border);
- display:flex;align-items:center;justify-content:space-between;
- padding:0 22px;gap:12px;flex-shrink:0;
+ height:56px;display:flex;align-items:center;padding:0 18px;
+ gap:17px;background:var(--surface);border-bottom:1px solid var(--border);
+ flex-shrink:0
 }
-.top-left,.top-right{display:flex;align-items:center;gap:9px;min-width:0}
-.breadcrumb{font-size:12px;color:var(--muted);white-space:nowrap}
-.breadcrumb strong{color:var(--text)}
-.save-state{display:flex;align-items:center;gap:6px;color:var(--muted);font-size:11px}
-.save-dot{width:7px;height:7px;border-radius:50%;background:var(--success)}
-.save-dot.saving{background:#fbbf24}
-.save-dot.unsaved{background:var(--danger)}
-.editor-scroll{flex:1;overflow:auto;scrollbar-color:var(--border) transparent}
-.editor-container{
- max-width:var(--editor-width);width:100%;margin:0 auto;
- padding:55px 45px 80px;min-height:100%;
+.brand{font-size:20px;font-weight:800;letter-spacing:-1px}
+.brand span{color:var(--accent)}
+.filename{border:0;background:transparent;color:var(--text);font-weight:600;
+ min-width:100px;max-width:250px;outline:none}
+.top-actions{margin-left:auto;display:flex;align-items:center;gap:7px}
+.btn{
+ border:1px solid var(--border);background:var(--surface);
+ padding:8px 11px;border-radius:7px;min-height:34px;
 }
-.note-meta{display:flex;align-items:center;gap:13px;color:var(--muted);font-size:11px;margin-bottom:25px;flex-wrap:wrap}
-.meta-separator{width:3px;height:3px;background:var(--muted);border-radius:50%}
-.title-input{
- width:100%;border:0;outline:0;background:transparent;color:var(--text);
- font-size:clamp(27px,4vw,36px);font-weight:750;letter-spacing:-1.3px;
- padding:0;margin:0 0 25px;line-height:1.3;
+.btn:hover{background:var(--surface2)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:white}
+.btn.icon{width:35px;padding:0;font-size:16px}
+.status{color:var(--muted);font-size:12px;white-space:nowrap}
+.toolbar{
+ display:flex;align-items:center;gap:4px;padding:8px 16px;
+ background:var(--surface);border-bottom:1px solid var(--border);
+ flex-wrap:wrap;flex-shrink:0
 }
-.title-input::placeholder{color:var(--muted)}
-.editor{
- display:block;width:100%;min-height:350px;resize:none;
- border:0;outline:0;background:transparent;color:var(--text);
- font-family:var(--editor-font, "SFMono-Regular",Consolas,"Liberation Mono",monospace);
- font-size:var(--font-size);line-height:1.85;
- white-space:pre-wrap;overflow-wrap:anywhere;tab-size:4;
+.tool-group{display:flex;gap:3px;align-items:center;padding-right:9px;
+ margin-right:5px;border-right:1px solid var(--border)}
+.tool{
+ height:31px;min-width:31px;padding:0 8px;border:0;border-radius:5px;
+ background:transparent;font-size:14px
 }
-.editor::placeholder{color:var(--muted);opacity:.7}
-.empty-state{
- min-height:100%;display:flex;align-items:center;justify-content:center;
- text-align:center;padding:30px;
+.tool:hover,.tool.active{background:var(--accent-light);color:var(--accent)}
+.tool select{border:0;background:transparent;color:var(--text);outline:none;
+ height:30px;max-width:125px}
+.workspace{flex:1;min-height:0;display:flex;overflow:hidden}
+.sidebar{
+ width:225px;flex-shrink:0;background:var(--surface);
+ border-right:1px solid var(--border);display:flex;flex-direction:column
 }
-.empty-icon{
- width:72px;height:72px;margin:0 auto 20px;
- border:1px solid var(--border);background:var(--panel);
- border-radius:22px;display:grid;place-items:center;color:var(--accent)
+.sidebar-top{padding:13px}
+.search{
+ width:100%;height:35px;padding:0 10px;border:1px solid var(--border);
+ background:var(--bg);color:var(--text);border-radius:7px;outline:none
 }
-.empty-icon svg{width:32px;height:32px}
-.empty-state h2{font-size:23px;margin:0 0 9px}
-.empty-state p{color:var(--muted);line-height:1.7;max-width:330px}
-.statusbar{
- height:34px;border-top:1px solid var(--border);
- display:flex;align-items:center;justify-content:space-between;
- padding:0 17px;color:var(--muted);font-size:10px;
- flex-shrink:0;gap:10px;
+.side-label{font-size:11px;font-weight:700;color:var(--muted);
+ padding:13px 15px 7px;text-transform:uppercase;letter-spacing:.6px}
+.file-list{overflow:auto;flex:1;padding:0 8px}
+.file{
+ display:flex;width:100%;align-items:center;gap:8px;text-align:left;
+ border:0;background:transparent;padding:9px;border-radius:6px;
+ color:var(--muted);overflow:hidden
 }
-.status-left,.status-right{display:flex;align-items:center;gap:15px}
-.statusbar span{white-space:nowrap}
-.icon-text{display:flex;align-items:center;gap:5px}
-.icon-text svg{width:13px;height:13px}
-.menu-wrap{position:relative}
-.dropdown{
- position:absolute;right:0;top:calc(100% + 8px);width:210px;
- background:var(--panel);border:1px solid var(--border);
- box-shadow:0 12px 40px #0005;border-radius:11px;padding:6px;
- z-index:50;display:none;
+.file:hover,.file.active{background:var(--surface2);color:var(--text)}
+.file-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1}
+.sidebar-bottom{padding:10px;border-top:1px solid var(--border);display:flex;gap:6px}
+.sidebar-bottom .btn{flex:1}
+.editor-scroll{
+ flex:1;overflow:auto;min-width:0;padding:35px 20px 70px;
+ display:flex;justify-content:center;align-items:flex-start
 }
-.dropdown.open{display:block;animation:appear .12s ease}
-.dropdown button{
- width:100%;display:flex;gap:10px;align-items:center;
- background:transparent;border:0;text-align:left;padding:10px;
- border-radius:7px;font-size:12px;color:var(--text)
+.page{
+ width:100%;max-width:850px;min-height:1050px;height:max-content;
+ background:var(--paper);box-shadow:var(--shadow);
+ border:1px solid var(--border);padding:75px 85px;
+ color:var(--text);outline:none;font-size:15px;line-height:1.75;
+ overflow-wrap:anywhere
 }
-.dropdown button:hover{background:var(--panel2)}
-.dropdown button svg{width:15px;height:15px;color:var(--muted)}
-.dropdown hr{border:0;border-top:1px solid var(--border);margin:5px}
-@keyframes appear{from{opacity:0;transform:translateY(-5px)}to{opacity:1;transform:translateY(0)}}
+.page:focus{outline:none}
+.page h1{font-size:2em;line-height:1.25}
+.page h2{font-size:1.55em}
+.page h3{font-size:1.25em}
+.page p{margin:0 0 12px}
+.page blockquote{border-left:4px solid var(--accent);padding-left:15px;color:var(--muted);margin:15px 0}
+.page pre{background:var(--surface2);border:1px solid var(--border);
+ padding:14px;border-radius:7px;overflow:auto}
+.page code{font-family:Consolas,monospace}
+.page table{border-collapse:collapse;width:100%}
+.page td,.page th{border:1px solid var(--border);padding:8px}
+.page img{max-width:100%}
+.page a{color:var(--accent)}
+.page hr{border:0;border-top:1px solid var(--border);margin:25px 0}
+.page:empty:before{content:attr(data-placeholder);color:var(--muted);pointer-events:none}
+.footer{
+ height:30px;display:flex;align-items:center;padding:0 17px;gap:16px;
+ color:var(--muted);font-size:11px;background:var(--surface);
+ border-top:1px solid var(--border);flex-shrink:0
+}
+.footer-right{margin-left:auto}
 .overlay{
- display:none;position:fixed;inset:0;background:#0009;
- z-index:60;align-items:center;justify-content:center;padding:16px;
+ position:fixed;inset:0;background:#0007;display:none;
+ align-items:center;justify-content:center;padding:15px;z-index:10
 }
-.overlay.open{display:flex}
-.modal{
- background:var(--panel);border:1px solid var(--border);
- border-radius:16px;width:min(470px,100%);max-height:90dvh;
- overflow-y:auto;padding:23px;box-shadow:0 20px 70px #0008;
- animation:appear .16s ease;
+.overlay.show{display:flex}
+.dialog{
+ width:min(430px,100%);background:var(--surface);border:1px solid var(--border);
+ border-radius:12px;padding:20px;box-shadow:var(--shadow)
 }
-.modal h2{font-size:19px;margin:0 0 7px}
-.modal-description{color:var(--muted);font-size:12px;line-height:1.6;margin-bottom:20px}
-.modal-actions{display:flex;justify-content:flex-end;gap:9px;margin-top:22px}
-.field{margin-bottom:17px}
-.field label{display:block;color:var(--muted);font-size:12px;margin-bottom:8px}
-.field input,.field select{
- width:100%;padding:10px;background:var(--bg);
- border:1px solid var(--border);border-radius:8px;color:var(--text);
+.dialog h2{font-size:18px;margin:0 0 15px}
+.dialog input,.dialog select{
+ width:100%;height:39px;border:1px solid var(--border);
+ border-radius:7px;padding:0 10px;background:var(--bg);color:var(--text);
+ margin:6px 0 14px
 }
-.field input[type="range"]{padding:0;accent-color:var(--accent)}
-.field input[type="checkbox"]{width:auto;accent-color:var(--accent)}
-.setting-row{display:flex;justify-content:space-between;align-items:center;gap:15px;margin-bottom:17px}
-.setting-row strong{font-size:13px;display:block}
-.setting-row small{color:var(--muted);font-size:11px}
-.color-options{display:flex;gap:10px;flex-wrap:wrap}
-.color-option{
- width:27px;height:27px;border:2px solid transparent;
- border-radius:50%;padding:0;
-}
-.color-option.selected{outline:2px solid var(--text);outline-offset:3px}
-.toast-container{
- position:fixed;right:18px;bottom:48px;z-index:100;
- display:flex;flex-direction:column;gap:8px;pointer-events:none;
-}
-.toast{
- background:var(--panel2);border:1px solid var(--border);
- padding:12px 16px;border-radius:10px;font-size:12px;
- box-shadow:0 5px 25px #0004;animation:appear .2s ease;
- max-width:min(340px,calc(100vw - 36px));
-}
-.toast.error{border-color:var(--danger)}
-.shortcuts{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.shortcut{display:flex;justify-content:space-between;gap:10px;font-size:12px}
-kbd{background:var(--panel2);border:1px solid var(--border);border-radius:5px;padding:3px 6px;color:var(--muted)}
-.mobile-brand{display:none}
-.backdrop{display:none}
+.dialog-actions{display:flex;justify-content:flex-end;gap:8px}
 @media(max-width:850px){
- .sidebar{position:fixed;left:0;top:0;bottom:0;width:min(290px,85vw);min-width:0;box-shadow:10px 0 40px #0004}
- .sidebar.collapsed{transform:translateX(-105%);width:min(290px,85vw)}
- .backdrop.open{display:block;position:fixed;inset:0;background:#0008;z-index:15}
- .mobile-brand{display:flex}
- .editor-container{padding:40px 30px 60px}
+ .sidebar{width:185px}
+ .page{padding:55px 45px}
+ .editor-scroll{padding:20px 12px}
 }
-@media(max-width:550px){
- .topbar{height:57px;padding:0 12px}
- .editor-container{padding:30px 19px 45px}
- .title-input{font-size:28px}
- .statusbar{padding:0 10px}
- .status-left{gap:9px}
- .status-right{gap:8px}
- .status-extra{display:none!important}
- .top-right{gap:5px}
- .breadcrumb{max-width:100px;overflow:hidden;text-overflow:ellipsis}
- .save-state{font-size:10px}
- .shortcuts{grid-template-columns:1fr}
- .modal{padding:19px}
-}
-@media(prefers-reduced-motion:reduce){
- *,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
+@media(max-width:620px){
+ .topbar{padding:0 9px;gap:8px}
+ .brand{font-size:18px}
+ .filename{min-width:50px;max-width:120px}
+ .top-actions .hide-mobile{display:none}
+ .toolbar{padding:6px;gap:2px}
+ .tool-group{padding-right:4px;margin-right:2px}
+ .sidebar{display:none}
+ .editor-scroll{padding:10px 0 25px}
+ .page{min-height:100%;padding:35px 22px;border-left:0;border-right:0}
+ .footer{gap:8px;padding:0 9px}
 }
 </style>
 </head>
 <body>
 <div class="app">
-<div class="backdrop" id="backdrop"></div>
-<aside class="sidebar" id="sidebar">
- <div class="brand">
-  <svg class="logo" viewBox="0 0 100 100" fill="none" role="img" aria-label="Zyqraile logo">
-   <defs><linearGradient id="zyqGradient" x1="10" y1="10" x2="90" y2="90"><stop stop-color="#C4B5FD"/><stop offset="1" stop-color="#7C3AED"/></linearGradient></defs>
-   <rect x="4" y="4" width="92" height="92" rx="25" fill="url(#zyqGradient)"/>
-   <path d="M25 29H74L34 70H75" stroke="#fff" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
-   <path d="M57 70L74 53" stroke="#fff" stroke-width="9" stroke-linecap="round"/>
-  </svg>
-  <div><div class="brand-name">Zyqnotes</div><div class="brand-by">BY ZYQRAILE</div></div>
+<header class="topbar">
+ <div class="brand">zyq<span>notes</span></div>
+ <input id="filename" class="filename" value="Untitled.md" aria-label="Název dokumentu">
+ <span id="status" class="status">Uloženo</span>
+ <div class="top-actions">
+  <button class="btn hide-mobile" id="newBtn">＋ Nový</button>
+  <button class="btn hide-mobile" id="openBtn">Otevřít</button>
+  <button class="btn primary" id="saveBtn">Uložit</button>
+  <button class="btn icon" id="themeBtn" title="Vzhled">◐</button>
+  <button class="btn icon" id="menuBtn" title="Další">⋯</button>
  </div>
- <div class="sidebar-inner">
-  <button class="btn primary new-note" id="newNote">
-   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>
-   New note <span style="margin-left:auto;font-size:10px;opacity:.7">Ctrl N</span>
-  </button>
-  <div class="search-wrap">
-   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
-   <input class="search" id="search" placeholder="Search notes..." aria-label="Search notes">
-   <span class="search-shortcut">Ctrl K</span>
-  </div>
-  <nav aria-label="Note filters">
-   <button class="nav-item active" data-filter="all">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 9h8M8 13h8M8 17h5"/></svg>All Notes <span class="nav-count" id="allCount">0</span>
-   </button>
-   <button class="nav-item" data-filter="favorites">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2-5.6-3-5.6 3 1.1-6.2L3 9.6l6.2-.9L12 3Z"/></svg>Favorites <span class="nav-count" id="favCount">0</span>
-   </button>
-   <button class="nav-item" data-filter="recent">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Recent
-   </button>
-  </nav>
-  <div class="notes-heading"><div class="nav-label">Your notes</div><button id="sortNotes" title="Sort notes" aria-label="Sort notes">↕</button></div>
-  <div class="notes-list" id="notesList"></div>
+ <input type="file" id="fileInput" hidden accept=".txt,.md,.markdown,.html,.htm,.json,.css,.js,.ts,.xml,.csv">
+</header>
+
+<div class="toolbar">
+ <div class="tool-group">
+  <button class="tool" data-cmd="undo" title="Zpět">↶</button>
+  <button class="tool" data-cmd="redo" title="Znovu">↷</button>
  </div>
- <div class="sidebar-footer">
-  <button class="nav-item" id="settingsBtn">
-   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="m19.4 15 .1.1 1.4 1.1-1.4 2.4-1.7-.7a8 8 0 0 1-1.7 1l-.3 1.8h-2.8l-.3-1.8a8 8 0 0 1-1.7-1l-1.7.7-1.4-2.4 1.4-1.1a8 8 0 0 1 0-2l-1.4-1.1 1.4-2.4 1.7.7a8 8 0 0 1 1.7-1l.3-1.8h2.8l.3 1.8a8 8 0 0 1 1.7 1l1.7-.7 1.4 2.4-1.4 1.1a8 8 0 0 1 0 2Z" transform="translate(-1 -1) scale(1.08)"/></svg>Settings
-  </button>
-  <div class="footer-row">
-   <div class="version">Zyqnotes v1.0.0<br>Crafted by Zyqraile</div>
-   <button class="btn icon" id="themeQuick" title="Toggle theme" aria-label="Toggle theme">
-    <svg id="themeIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3v2m0 14v2M3 12h2m14 0h2M5.6 5.6 7 7m10 10 1.4 1.4M18.4 5.6 17 7M7 17l-1.4 1.4"/><circle cx="12" cy="12" r="4"/></svg>
-   </button>
-  </div>
+ <div class="tool-group">
+  <select id="blockFormat" aria-label="Styl textu">
+   <option value="p">Normální text</option>
+   <option value="h1">Nadpis 1</option>
+   <option value="h2">Nadpis 2</option>
+   <option value="h3">Nadpis 3</option>
+   <option value="blockquote">Citace</option>
+   <option value="pre">Kód</option>
+  </select>
  </div>
-</aside>
-<main class="main">
- <header class="topbar">
-  <div class="top-left">
-   <button class="btn icon" id="sidebarToggle" aria-label="Toggle sidebar" title="Toggle sidebar">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
-   </button>
-   <div class="mobile-brand"><strong>Zyqnotes</strong></div>
-   <div class="breadcrumb" id="breadcrumb">All Notes / <strong>No note selected</strong></div>
-  </div>
-  <div class="top-right">
-   <div class="save-state" id="saveState"><span class="save-dot"></span><span>Saved</span></div>
-   <button class="btn icon" id="favoriteBtn" title="Add to favorites" aria-label="Toggle favorite" disabled>
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2-5.6-3-5.6 3 1.1-6.2L3 9.6l6.2-.9L12 3Z"/></svg>
-   </button>
-   <div class="menu-wrap">
-    <button class="btn icon" id="moreBtn" title="More actions" aria-label="More actions" disabled>
-     <svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="19" cy="12" r="1.7"/></svg>
-    </button>
-    <div class="dropdown" id="moreMenu">
-     <button data-action="rename"><span>✎</span> Rename note</button>
-     <button data-action="export-txt"><span>↓</span> Export as TXT</button>
-     <button data-action="export-html"><span>↓</span> Export as HTML</button>
-     <button data-action="export-json"><span>↓</span> Export as JSON</button>
-     <hr>
-     <button data-action="duplicate"><span>▣</span> Duplicate note</button>
-     <button data-action="delete" style="color:var(--danger)"><span>⌫</span> Delete note</button>
-    </div>
-   </div>
-  </div>
- </header>
- <section class="editor-scroll" id="editorScroll">
-  <div class="empty-state" id="emptyState" hidden>
-   <div>
-    <div class="empty-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6M8 13h8M8 17h8"/></svg></div>
-    <h2 id="emptyTitle">Your space is waiting.</h2>
-    <p id="emptyDescription">Create your first note and let your thoughts find a home.</p>
-    <button class="btn primary" id="emptyCreate">Create a note</button>
-   </div>
-  </div>
-  <div class="editor-container" id="editorContainer" hidden>
-   <div class="note-meta">
-    <span id="createdDate">Created —</span><span class="meta-separator"></span>
-    <span id="modifiedDate">Modified —</span>
-   </div>
-   <input class="title-input" id="noteTitle" placeholder="Untitled note" maxlength="200" aria-label="Note title">
-   <textarea class="editor" id="noteContent" spellcheck="false" placeholder="Start writing your thoughts..." aria-label="Note content"></textarea>
-  </div>
- </section>
- <footer class="statusbar">
-  <div class="status-left">
-   <span id="statusName">No note</span>
-   <span class="status-extra" id="statusWords">0 words</span>
-   <span class="status-extra" id="statusChars">0 characters</span>
-   <span class="status-extra" id="statusLines">0 lines</span>
-  </div>
-  <div class="status-right">
-   <span class="status-extra">UTF-8</span>
-   <span>RAW TEXT</span>
-  </div>
- </footer>
-</main>
-</div>
-<div class="overlay" id="modalOverlay" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
- <div class="modal">
-  <h2 id="modalTitle">Settings</h2>
-  <div class="modal-description" id="modalDescription"></div>
-  <div id="modalBody"></div>
-  <div class="modal-actions" id="modalActions"></div>
+ <div class="tool-group">
+  <button class="tool" data-cmd="bold" title="Tučné"><b>B</b></button>
+  <button class="tool" data-cmd="italic" title="Kurzíva"><i>I</i></button>
+  <button class="tool" data-cmd="underline" title="Podtržení"><u>U</u></button>
+  <button class="tool" data-cmd="strikeThrough" title="Přeškrtnutí"><s>S</s></button>
+ </div>
+ <div class="tool-group">
+  <button class="tool" data-cmd="insertUnorderedList" title="Odrážky">• ≡</button>
+  <button class="tool" data-cmd="insertOrderedList" title="Číslování">1. ≡</button>
+  <button class="tool" id="quoteBtn" title="Citace">❝</button>
+ </div>
+ <div class="tool-group">
+  <button class="tool" data-cmd="justifyLeft" title="Vlevo">☰</button>
+  <button class="tool" data-cmd="justifyCenter" title="Na střed">≡</button>
+  <button class="tool" data-cmd="justifyRight" title="Vpravo">☷</button>
+ </div>
+ <div class="tool-group">
+  <button class="tool" id="linkBtn" title="Vložit odkaz">↗</button>
+  <button class="tool" id="tableBtn" title="Vložit tabulku">▦</button>
+  <button class="tool" id="hrBtn" title="Oddělovač">―</button>
+ </div>
+ <div class="tool-group">
+  <button class="tool" id="mdBtn" title="Markdown">MD</button>
+  <button class="tool" id="previewBtn" title="Náhled">◉</button>
  </div>
 </div>
-<div class="toast-container" id="toasts" aria-live="polite"></div>
-<input type="file" id="importFile" accept=".json,application/json" hidden>
+
+<div class="workspace">
+ <aside class="sidebar">
+  <div class="sidebar-top">
+   <input id="search" class="search" placeholder="Hledat dokumenty…">
+  </div>
+  <div class="side-label">Moje dokumenty</div>
+  <div class="file-list" id="fileList"></div>
+  <div class="sidebar-bottom">
+   <button class="btn" id="importBtn">Import</button>
+   <button class="btn" id="exportBtn">Export</button>
+  </div>
+ </aside>
+
+ <main class="editor-scroll">
+  <article class="page" id="editor" contenteditable="true"
+   spellcheck="true" data-placeholder="Začni psát…">
+   <h1>Vítej v Zyqnotes</h1>
+   <p>Jednoduchý prostor pro tvoje dokumenty, nápady a texty.</p>
+   <p>Začni psát nebo vytvoř nový dokument.</p>
+  </article>
+ </main>
+</div>
+
+<footer class="footer">
+ <span id="wordCount">0 slov</span>
+ <span id="charCount">0 znaků</span>
+ <span id="lineCount">1 řádek</span>
+ <span class="footer-right">Markdown compatible</span>
+</footer>
+</div>
+
+<div class="overlay" id="modal">
+ <div class="dialog" id="dialog"></div>
+</div>
 
 <script>
-(() => {
 "use strict";
+const $=id=>document.getElementById(id);
+const DB="zyqnotes-office";
+const STORE="docs";
+let database;
+let documents=[];
+let activeId=null;
+let saveTimer=null;
+let saveQueue=Promise.resolve();
+let previewMode=false;
+let currentFileType="md";
+let currentObjectUrl=null;
 
-const STORAGE_KEY = "zyqnotes_v1";
-const SETTINGS_KEY = "zyqnotes_settings_v1";
-const WELCOME_TITLE = "Welcome to Zyqnotes";
-
-const $ = id => document.getElementById(id);
-const elements = {
- sidebar:$("sidebar"),backdrop:$("backdrop"),notesList:$("notesList"),
- search:$("search"),title:$("noteTitle"),content:$("noteContent"),
- editor:$("editorContainer"),empty:$("emptyState"),
- modal:$("modalOverlay"),modalTitle:$("modalTitle"),
- modalDescription:$("modalDescription"),modalBody:$("modalBody"),
- modalActions:$("modalActions"),moreMenu:$("moreMenu"),
- importFile:$("importFile")
-};
-
-const state = {
- notes:[],activeId:null,filter:"all",sortNewest:true,
- search:"",saveTimer:null,dirty:false,settings:{
-  theme:"dark",accent:"#a78bfa",fontSize:15,
-  fontFamily:"mono",lineWidth:900,confirmDelete:true
- }
-};
-
-const uid = () => {
- if(window.crypto && typeof crypto.randomUUID==="function")return crypto.randomUUID();
- return "note-"+Date.now().toString(36)+"-"+Math.random().toString(36).slice(2,12);
-};
-
-const escapeHTML = value => String(value??"").replace(/[&<>"']/g,c=>({
- "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
-})[c]);
-
-const dateFormat = value => {
- const date=new Date(value);
- if(Number.isNaN(date.getTime()))return "Unknown";
- return new Intl.DateTimeFormat(undefined,{
-  year:"numeric",month:"short",day:"numeric",hour:"2-digit",minute:"2-digit"
- }).format(date);
-};
-
-function toast(message,type="success"){
- const node=document.createElement("div");
- node.className="toast "+(type==="error"?"error":"");
- node.textContent=message;
- $("toasts").appendChild(node);
- setTimeout(()=>node.remove(),3200);
+function uid(){
+ return crypto.randomUUID?.()||Date.now().toString(36)+Math.random().toString(36).slice(2);
 }
+function setStatus(text){$("status").textContent=text;}
 
-function setSaveStatus(status){
- const node=$("saveState");
- const dot=node.querySelector(".save-dot");
- const label=node.querySelector("span:last-child");
- dot.className="save-dot"+(status==="saving"?" saving":status==="unsaved"?" unsaved":"");
- label.textContent=status==="saving"?"Saving...":status==="unsaved"?"Unsaved changes":"Saved";
-}
-
-function makeWelcome(){
- const now=Date.now();
- return {
-  id:uid(),title:WELCOME_TITLE,
-  content:"# Welcome to Zyqnotes.\n\nYour personal space for thoughts, ideas and notes.\n\nZyqnotes is:\n\n- Free.\n- Open Source.\n- Offline-friendly.\n- Private.\n- Simple.\n\nNo accounts. No subscriptions. No unnecessary distractions.\n\nJust open Zyqnotes and start writing.\n\nCreated with care by Zyqraile.",
-  createdAt:now,modifiedAt:now,favorite:true
- };
-}
-
-function validNote(note){
- return note&&typeof note==="object"&&
-  typeof note.id==="string"&&typeof note.title==="string"&&
-  typeof note.content==="string"&&
-  Number.isFinite(Number(note.createdAt))&&
-  Number.isFinite(Number(note.modifiedAt));
-}
-
-function loadData(){
- try{
-  const raw=localStorage.getItem(STORAGE_KEY);
-  if(raw!==null){
-   const parsed=JSON.parse(raw);
-   if(Array.isArray(parsed)){
-    state.notes=parsed.filter(validNote).map(n=>({
-     id:n.id,title:n.title.slice(0,200),content:n.content,
-     createdAt:Number(n.createdAt),modifiedAt:Number(n.modifiedAt),
-     favorite:!!n.favorite
-    }));
-   }
-  }
- }catch(error){
-  console.warn("Zyqnotes storage recovery:",error);
-  toast("Stored notes could not be read. Starting safely.","error");
- }
- if(!state.notes.length)state.notes=[makeWelcome()];
- try{
-  const prefs=JSON.parse(localStorage.getItem(SETTINGS_KEY)||"null");
-  if(prefs&&typeof prefs==="object"&&!Array.isArray(prefs)){
-   state.settings={...state.settings,...prefs};
-  }
- }catch(error){console.warn("Settings recovery:",error)}
- applySettings();
- persist();
-}
-
-function persist(){
- try{
-  localStorage.setItem(STORAGE_KEY,JSON.stringify(state.notes));
-  localStorage.setItem(SETTINGS_KEY,JSON.stringify(state.settings));
-  return true;
- }catch(error){
-  console.error("Storage error:",error);
-  setSaveStatus("unsaved");
-  toast("Storage full or unavailable. Export a backup.","error");
-  return false;
- }
-}
-
-function activeNote(){
- return state.notes.find(n=>n.id===state.activeId)||null;
-}
-
-function selectNote(id,options={}){
- const note=state.notes.find(n=>n.id===id);
- if(!note)return;
- if(state.dirty)saveNow();
- state.activeId=id;
- renderAll();
- if(!options.keepSearch&&window.innerWidth<=850)closeSidebar();
- if(options.focus)elements.title.focus();
-}
-
-function createNote(){
- if(state.dirty)saveNow();
- const now=Date.now();
- const note={id:uid(),title:"Untitled note",content:"",createdAt:now,modifiedAt:now,favorite:false};
- state.notes.unshift(note);
- state.filter="all";
- state.search="";
- elements.search.value="";
- state.activeId=note.id;
- persist();
- renderAll();
- elements.title.focus();
- elements.title.select();
- if(window.innerWidth<=850)closeSidebar();
- toast("New note created.");
-}
-
-function updateNote(field,value){
- const note=activeNote();
- if(!note)return;
- if(field==="title")note.title=String(value).slice(0,200);
- else if(field==="content")note.content=String(value);
- note.modifiedAt=Date.now();
- state.dirty=true;
- setSaveStatus("unsaved");
- updateCounts();
- updateMetadata();
- renderNotesList();
- updateBreadcrumb();
- scheduleSave();
-}
-
-function scheduleSave(){
- clearTimeout(state.saveTimer);
- setSaveStatus("saving");
- state.saveTimer=setTimeout(saveNow,550);
-}
-
-function saveNow(){
- clearTimeout(state.saveTimer);
- if(!state.dirty)return;
- if(persist()){
-  state.dirty=false;
-  setSaveStatus("saved");
-  updateMetadata();
- }
-}
-
-function updateCounts(){
- const note=activeNote();
- const content=note?elements.content.value:"";
- const words=content.trim()?content.trim().split(/\s+/u).length:0;
- const chars=content.length;
- const lines=content.length?content.split("\n").length:0;
- $("statusWords").textContent=words+" words";
- $("statusChars").textContent=chars+" characters";
- $("statusLines").textContent=lines+" lines";
-}
-
-function updateMetadata(){
- const note=activeNote();
- if(!note)return;
- $("createdDate").textContent="Created "+dateFormat(note.createdAt);
- $("modifiedDate").textContent="Modified "+dateFormat(note.modifiedAt);
-}
-
-function updateBreadcrumb(){
- const note=activeNote();
- $("breadcrumb").innerHTML=escapeHTML(state.filter==="favorites"?"Favorites":state.filter==="recent"?"Recent":"All Notes")+" / <strong>"+escapeHTML(note?note.title:"No note selected")+"</strong>";
- $("statusName").textContent=note?(note.title||"Untitled note"):"No note";
-}
-
-function renderNotesList(){
- const query=state.search.trim().toLocaleLowerCase();
- let notes=[...state.notes];
- if(state.filter==="favorites")notes=notes.filter(n=>n.favorite);
- if(state.filter==="recent")notes=notes.filter(n=>Date.now()-n.modifiedAt<7*86400000);
- if(query)notes=notes.filter(n=>(n.title+" "+n.content).toLocaleLowerCase().includes(query));
- notes.sort((a,b)=>state.sortNewest?b.modifiedAt-a.modifiedAt:a.modifiedAt-b.modifiedAt);
-
- elements.notesList.replaceChildren();
- if(!notes.length){
-  const empty=document.createElement("div");
-  empty.style.cssText="padding:18px 10px;color:var(--muted);font-size:12px;line-height:1.6";
-  empty.textContent=query?"No matching notes found.":"Nothing here yet.";
-  elements.notesList.appendChild(empty);
- }
- notes.forEach(note=>{
-  const button=document.createElement("button");
-  button.className="note-item"+(note.id===state.activeId?" active":"");
-  button.type="button";
-  button.dataset.id=note.id;
-  const title=document.createElement("div");
-  title.className="note-item-title";
-  title.textContent=note.title||"Untitled note";
-  const meta=document.createElement("div");
-  meta.className="note-item-meta";
-  const date=document.createElement("span");
-  date.textContent=new Intl.DateTimeFormat(undefined,{month:"short",day:"numeric"}).format(note.modifiedAt);
-  const favorite=document.createElement("span");
-  favorite.textContent=note.favorite?"★":"";
-  meta.append(date,favorite);
-  button.append(title,meta);
-  button.addEventListener("click",()=>selectNote(note.id));
-  elements.notesList.appendChild(button);
+function openDatabase(){
+ return new Promise((resolve,reject)=>{
+  const req=indexedDB.open(DB,1);
+  req.onupgradeneeded=()=>{
+   if(!req.result.objectStoreNames.contains(STORE))
+    req.result.createObjectStore(STORE,{keyPath:"id"});
+  };
+  req.onsuccess=()=>resolve(req.result);
+  req.onerror=()=>reject(req.error);
  });
- $("allCount").textContent=state.notes.length;
- $("favCount").textContent=state.notes.filter(n=>n.favorite).length;
- document.querySelectorAll("[data-filter]").forEach(b=>b.classList.toggle("active",b.dataset.filter===state.filter));
 }
-
-function renderEditor(){
- const note=activeNote();
- elements.editor.hidden=!note;
- elements.empty.hidden=!!note;
- $("favoriteBtn").disabled=!note;
- $("moreBtn").disabled=!note;
- if(!note){
-  $("emptyTitle").textContent=state.search?"No matching notes.":"Your space is waiting.";
-  $("emptyDescription").textContent=state.search?"Try another search or clear the search field.":"Create your first note and let your thoughts find a home.";
-  $("emptyCreate").textContent=state.search?"Clear search":"Create a note";
-  updateBreadcrumb();
-  updateCounts();
-  return;
+function dbAction(action,value){
+ return new Promise((resolve,reject)=>{
+  const tx=database.transaction(STORE,"readwrite");
+  const store=tx.objectStore(STORE);
+  let req;
+  if(action==="put")req=store.put(value);
+  if(action==="delete")req=store.delete(value);
+  if(action==="all")req=store.getAll();
+  req.onsuccess=()=>resolve(req.result);
+  req.onerror=()=>reject(req.error);
+ });
+}
+function persist(){
+ const snapshot=documents.map(d=>({...d}));
+ saveQueue=saveQueue.then(()=>Promise.all(snapshot.map(d=>dbAction("put",d))));
+ return saveQueue;
+}
+function currentDocument(){
+ return documents.find(d=>d.id===activeId);
+}
+function scheduleSave(){
+ const doc=currentDocument();
+ if(!doc||previewMode)return;
+ doc.content=$("editor").innerHTML;
+ doc.updatedAt=Date.now();
+ setStatus("Ukládám…");
+ clearTimeout(saveTimer);
+ saveTimer=setTimeout(async()=>{
+  saveTimer=null;
+  try{await persist();setStatus("Uloženo");}
+  catch(e){console.error(e);setStatus("Chyba ukládání");}
+ },400);
+ updateStats();
+}
+async function flushSave(){
+ if(saveTimer){
+  clearTimeout(saveTimer);saveTimer=null;
+  const doc=currentDocument();
+  if(doc){doc.content=$("editor").innerHTML;doc.updatedAt=Date.now();}
+  await persist();
  }
- elements.title.value=note.title;
- elements.content.value=note.content;
- $("favoriteBtn").style.color=note.favorite?"var(--accent)":"var(--muted)";
- $("favoriteBtn").querySelector("svg").style.fill=note.favorite?"var(--accent)":"none";
- updateMetadata();
- updateCounts();
- updateBreadcrumb();
- setSaveStatus(state.dirty?"unsaved":"saved");
+ await saveQueue;
 }
-
-function renderAll(){
- renderNotesList();
+function extension(name){
+ return name.includes(".")?name.split(".").pop().toLowerCase():"txt";
+}
+function renderFiles(){
+ const q=$("search").value.toLowerCase();
+ const list=$("fileList");
+ list.innerHTML="";
+ documents.filter(d=>d.name.toLowerCase().includes(q))
+ .sort((a,b)=>b.updatedAt-a.updatedAt).forEach(doc=>{
+  const button=document.createElement("button");
+  button.className="file"+(doc.id===activeId?" active":"");
+  const icon=document.createElement("span");
+  icon.textContent="▤";
+  const name=document.createElement("span");
+  name.className="file-name";
+  name.textContent=doc.name;
+  button.append(icon,name);
+  button.onclick=()=>openDoc(doc.id);
+  list.append(button);
+ });
+}
+function renderEditor(){
+ const doc=currentDocument();
+ if(!doc)return;
+ $("filename").value=doc.name;
+ currentFileType=extension(doc.name);
+ if(currentFileType==="md"||currentFileType==="markdown"){
+  $("editor").innerHTML=doc.content||"";
+ }else if(currentFileType==="html"||currentFileType==="htm"){
+  $("editor").innerHTML=doc.content||"";
+ }else{
+  $("editor").innerHTML=doc.content||"";
+ }
+ $("editor").contentEditable=!previewMode;
+ $("editor").style.opacity=previewMode?".85":"1";
+ renderFiles();
+ updateStats();
+}
+async function openDoc(id){
+ await flushSave().catch(()=>{});
+ activeId=id;
  renderEditor();
 }
-
-function toggleFavorite(){
- const note=activeNote();
- if(!note)return;
- note.favorite=!note.favorite;
- note.modifiedAt=Date.now();
- persist();
- renderAll();
- toast(note.favorite?"Added to favorites.":"Removed from favorites.");
-}
-
-function openModal({title,description="",body="",actions=[]}){
- $("modalTitle").textContent=title;
- $("modalDescription").textContent=description;
- elements.modalBody.replaceChildren();
- if(typeof body==="string"){
-  const wrapper=document.createElement("div");
-  wrapper.innerHTML=body;
-  elements.modalBody.appendChild(wrapper);
- }else if(body)elements.modalBody.appendChild(body);
- elements.modalActions.replaceChildren();
- actions.forEach(action=>{
-  const button=document.createElement("button");
-  button.className="btn "+(action.primary?"primary":"");
-  button.textContent=action.label;
-  button.addEventListener("click",action.run);
-  elements.modalActions.appendChild(button);
- });
- elements.modal.classList.add("open");
- const first=elements.modalActions.querySelector("button");
- if(first)first.focus();
-}
-
-function closeModal(){
- elements.modal.classList.remove("open");
-}
-
-function confirmAction(title,message,callback,danger=false){
- openModal({
-  title,description:message,
-  actions:[
-   {label:"Cancel",run:closeModal},
-   {label:"Confirm",primary:!danger,run:()=>{closeModal();callback();}}
-  ]
- });
- if(danger){
-  const buttons=elements.modalActions.querySelectorAll("button");
-  const confirm=buttons[buttons.length-1];
-  confirm.classList.add("danger");
-  confirm.style.color="var(--danger)";
- }
-}
-
-function deleteNote(){
- const note=activeNote();
- if(!note)return;
- const remove=()=>{
-  state.notes=state.notes.filter(n=>n.id!==note.id);
-  state.activeId=null;
-  state.dirty=false;
-  persist();
-  const next=[...state.notes].sort((a,b)=>b.modifiedAt-a.modifiedAt)[0];
-  if(next)state.activeId=next.id;
-  renderAll();
-  toast("Note deleted.");
- };
- if(state.settings.confirmDelete)confirmAction("Delete note?","This permanently deletes “"+note.title+"”. This action cannot be undone.",remove,true);
- else remove();
-}
-
-function renameNote(){
- const note=activeNote();
- if(!note)return;
- const input=document.createElement("input");
- input.value=note.title;
- input.maxLength=200;
- input.setAttribute("aria-label","New note title");
- input.style.cssText="width:100%;padding:11px;background:var(--bg);border:1px solid var(--border);border-radius:8px;color:var(--text)";
- openModal({title:"Rename note",description:"Choose a new title for your note.",body:input,actions:[
-  {label:"Cancel",run:closeModal},
-  {label:"Rename",primary:true,run:()=>{
-   const value=input.value.trim();
-   if(!value){toast("A note title cannot be empty.","error");return}
-   note.title=value;
-   note.modifiedAt=Date.now();
-   state.dirty=false;
-   persist();closeModal();renderAll();toast("Note renamed.");
-  }}
- ]});
- input.focus();input.select();
-}
-
-function duplicateNote(){
- const note=activeNote();
- if(!note)return;
- const copy={...note,id:uid(),title:note.title+" (copy)",createdAt:Date.now(),modifiedAt:Date.now(),favorite:false};
- state.notes.unshift(copy);
- state.activeId=copy.id;
- state.dirty=false;
- persist();renderAll();toast("Note duplicated.");
-}
-
-function download(filename,content,type){
+async function createDoc(name="Nový dokument.md",content=""){
+ await flushSave().catch(()=>{});
+ const doc={id:uid(),name,content,createdAt:Date.now(),updatedAt:Date.now()};
+ documents.unshift(doc);
+ activeId=doc.id;
  try{
-  const blob=new Blob([content],{type});
-  const url=URL.createObjectURL(blob);
-  const link=document.createElement("a");
-  link.href=url;link.download=filename;
-  document.body.appendChild(link);
-  link.click();link.remove();
-  setTimeout(()=>URL.revokeObjectURL(url),1500);
- }catch(error){console.error(error);toast("Export failed.","error")}
-}
-
-function safeFilename(title){
- return (title||"zyqnotes-note").replace(/[<>:"/\\|?*\x00-\x1f]/g,"-").trim().slice(0,100)||"zyqnotes-note";
-}
-
-function exportNote(type){
- saveNow();
- const note=activeNote();
- if(!note)return;
- const filename=safeFilename(note.title);
- if(type==="txt"){
-  download(filename+".txt",note.content,"text/plain;charset=utf-8");
- }else if(type==="html"){
-  const html="<!DOCTYPE html><html lang=\"en\"><head><meta charset=\"UTF-8\"><title>"+escapeHTML(note.title)+"</title><style>body{max-width:850px;margin:60px auto;padding:20px;font:15px/1.8 monospace;white-space:pre-wrap;overflow-wrap:anywhere}</style></head><body><h1 style=\"font-family:sans-serif;white-space:normal\">"+escapeHTML(note.title)+"</h1><pre style=\"white-space:pre-wrap;overflow-wrap:anywhere;font:inherit\">"+escapeHTML(note.content)+"</pre></body></html>";
-  download(filename+".html",html,"text/html;charset=utf-8");
- }else{
-  download(filename+".json",JSON.stringify(note,null,2),"application/json");
+  await persist();
+  renderEditor();
+  setStatus("Uloženo");
+ }catch(e){
+  documents=documents.filter(d=>d.id!==doc.id);
+  activeId=documents[0]?.id||null;
+  if(activeId)renderEditor();
+  setStatus("Chyba ukládání");
+  throw e;
  }
- toast("Export completed.");
 }
-
-function exportBackup(){
- saveNow();
- download("zyqnotes-backup-"+new Date().toISOString().slice(0,10)+".json",
- JSON.stringify({app:"Zyqnotes",version:"1.0.0",exportedAt:new Date().toISOString(),notes:state.notes},null,2),
- "application/json");
- toast("Backup exported.");
+function escapeHTML(s){
+ return String(s).replace(/[&<>"']/g,c=>({
+  "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+ }[c]));
 }
-
-function importBackup(file){
- if(!file)return;
- if(file.size>20*1024*1024){toast("File is too large (20 MB maximum).","error");return}
- const reader=new FileReader();
- reader.onload=()=>{
-  try{
-   const parsed=JSON.parse(String(reader.result));
-   const incoming=Array.isArray(parsed)?parsed:parsed&&parsed.notes;
-   if(!Array.isArray(incoming)||!incoming.length)throw new Error("No notes found in backup.");
-   const valid=incoming.filter(validNote);
-   if(!valid.length)throw new Error("No valid notes found.");
-   confirmAction("Import backup?",
-    "Found "+valid.length+" valid notes. Existing notes will be preserved. Duplicate IDs will be replaced.",
-    ()=>{
-     const existingIds=new Set(state.notes.map(n=>n.id));
-     const imported=valid.map(n=>({
-      ...n,id:existingIds.has(n.id)?uid():n.id,
-      title:n.title.slice(0,200),favorite:!!n.favorite
-     }));
-     state.notes.push(...imported);
-     state.notes.sort((a,b)=>b.modifiedAt-a.modifiedAt);
-     persist();
-     state.activeId=imported[0].id;
-     renderAll();
-     toast(imported.length+" notes imported.");
-    });
-  }catch(error){toast(error.message||"Invalid backup file.","error")}
+function markdownToHTML(source){
+ let s=escapeHTML(source);
+ const blocks=[];
+ s=s.replace(/```([\w-]*)\n([\s\S]*?)```/g,(m,lang,code)=>{
+  const token="%%BLOCK"+blocks.length+"%%";
+  blocks.push("<pre><code>"+code+"</code></pre>");
+  return token;
+ });
+ s=s.replace(/^### (.+)$/gm,"<h3>$1</h3>");
+ s=s.replace(/^## (.+)$/gm,"<h2>$1</h2>");
+ s=s.replace(/^# (.+)$/gm,"<h1>$1</h1>");
+ s=s.replace(/\*\*(.+?)\*\*/g,"<strong>$1</strong>");
+ s=s.replace(/\*(.+?)\*/g,"<em>$1</em>");
+ s=s.replace(/~~(.+?)~~/g,"<del>$1</del>");
+ s=s.replace(/`([^`]+)`/g,"<code>$1</code>");
+ s=s.replace(/^> (.+)$/gm,"<blockquote>$1</blockquote>");
+ s=s.replace(/^- (.+)$/gm,"<li>$1</li>");
+ s=s.replace(/^\d+\. (.+)$/gm,"<li>$1</li>");
+ s=s.replace(/(<li>[\s\S]*?<\/li>)/g,"<ul>$1</ul>");
+ s=s.replace(/\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)/g,
+  (_,label,url)=>'<a href="'+url+'" target="_blank" rel="noopener">'+label+"</a>");
+ s=s.replace(/^(?!<h[1-6]|<ul|<li|<blockquote|%%BLOCK)(.+)$/gm,"<p>$1</p>");
+ s=s.replace(/\n/g,"<br>");
+ blocks.forEach((b,i)=>s=s.replace("%%BLOCK"+i+"%%",b));
+ return s;
+}
+function htmlToMarkdown(root){
+ let output="";
+ function walk(node){
+  if(node.nodeType===Node.TEXT_NODE)return node.textContent;
+  if(node.nodeType!==Node.ELEMENT_NODE)return "";
+  const tag=node.tagName.toLowerCase();
+  const inner=Array.from(node.childNodes).map(walk).join("");
+  if(tag==="h1")return "# "+inner+"\n\n";
+  if(tag==="h2")return "## "+inner+"\n\n";
+  if(tag==="h3")return "### "+inner+"\n\n";
+  if(tag==="strong"||tag==="b")return "**"+inner+"**";
+  if(tag==="em"||tag==="i")return "*"+inner+"*";
+  if(tag==="u")return "<u>"+inner+"</u>";
+  if(tag==="del"||tag==="s")return "~~"+inner+"~~";
+  if(tag==="code")return "`"+inner+"`";
+  if(tag==="pre")return "```\n"+node.innerText+"\n```\n\n";
+  if(tag==="blockquote")return inner.split("\n").map(x=>"> "+x).join("\n")+"\n\n";
+  if(tag==="li")return "- "+inner+"\n";
+  if(tag==="ul"||tag==="ol")return inner+"\n";
+  if(tag==="br")return "\n";
+  if(tag==="hr")return "\n---\n\n";
+  if(tag==="a")return "["+inner+"]("+node.getAttribute("href")+")";
+  if(tag==="p"||tag==="div")return inner+"\n\n";
+  if(tag==="img")return "![]("+node.src+")";
+  return inner;
+ }
+ output=Array.from(root.childNodes).map(walk).join("");
+ return output.replace(/\n{3,}/g,"\n\n").trim()+"\n";
+}
+function updateStats(){
+ const text=$("editor").innerText||"";
+ const words=text.trim()?text.trim().split(/\s+/).length:0;
+ $("wordCount").textContent=words+" slov";
+ $("charCount").textContent=text.length+" znaků";
+ $("lineCount").textContent=Math.max(1,text.split("\n").length)+" řádků";
+}
+function insertHTML(html){
+ $("editor").focus();
+ document.execCommand("insertHTML",false,html);
+ scheduleSave();
+}
+function command(cmd,value=null){
+ $("editor").focus();
+ document.execCommand(cmd,false,value);
+ scheduleSave();
+}
+function showModal(html){
+ $("dialog").innerHTML=html;
+ $("modal").classList.add("show");
+}
+function closeModal(){$("modal").classList.remove("show");}
+function newDialog(){
+ showModal(`
+ <h2>Nový dokument</h2>
+ <input id="newName" value="Nový dokument.md" placeholder="Název souboru">
+ <div class="dialog-actions">
+ <button class="btn" id="cancel">Zrušit</button>
+ <button class="btn primary" id="confirm">Vytvořit</button>
+ </div>`);
+ $("cancel").onclick=closeModal;
+ $("confirm").onclick=async()=>{
+  const name=$("newName").value.trim();
+  if(!name)return;
+  closeModal();
+  try{await createDoc(name);}
+  catch{alert("Dokument se nepodařilo uložit.");}
  };
- reader.onerror=()=>toast("Could not read the selected file.","error");
+ $("newName").focus();
+}
+function renameDialog(){
+ const doc=currentDocument();if(!doc)return;
+ showModal(`
+ <h2>Přejmenovat dokument</h2>
+ <input id="newName" value="${escapeHTML(doc.name)}">
+ <div class="dialog-actions">
+ <button class="btn" id="cancel">Zrušit</button>
+ <button class="btn primary" id="confirm">Přejmenovat</button>
+ </div>`);
+ $("cancel").onclick=closeModal;
+ $("confirm").onclick=async()=>{
+  const name=$("newName").value.trim();if(!name)return;
+  doc.name=name;doc.updatedAt=Date.now();
+  closeModal();
+  try{await persist();renderEditor();setStatus("Uloženo");}
+  catch{setStatus("Chyba ukládání");}
+ };
+}
+async function deleteDocument(){
+ const doc=currentDocument();if(!doc)return;
+ if(!confirm("Opravdu smazat dokument "+doc.name+"?"))return;
+ await flushSave().catch(()=>{});
+ documents=documents.filter(d=>d.id!==doc.id);
+ try{
+  await dbAction("delete",doc.id);
+  activeId=documents[0]?.id||null;
+  if(activeId)renderEditor();
+  else{
+   $("editor").innerHTML="";
+   $("filename").value="";
+   renderFiles();
+   updateStats();
+  }
+  setStatus("Uloženo");
+ }catch(e){setStatus("Chyba ukládání");}
+}
+function exportDocument(){
+ const doc=currentDocument();if(!doc)return;
+ const name=doc.name||"document.txt";
+ let content=doc.content;
+ if(extension(name)==="md"||extension(name)==="markdown"){
+  const temp=document.createElement("div");
+  temp.innerHTML=content;
+  content=htmlToMarkdown(temp);
+ }
+ download(content,name,"text/plain;charset=utf-8");
+}
+function download(content,name,mime){
+ const blob=new Blob([content],{type:mime});
+ const url=URL.createObjectURL(blob);
+ const a=document.createElement("a");
+ a.href=url;a.download=name;a.click();
+ setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+function importFile(file){
+ const reader=new FileReader();
+ reader.onload=async()=>{
+  try{
+   const name=file.name;
+   const content=String(reader.result);
+   const ext=extension(name);
+   const html=(ext==="md"||ext==="markdown")?
+    markdownToHTML(content):escapeHTML(content).replace(/\n/g,"<br>");
+   await createDoc(name,html);
+  }catch(e){alert("Import se nepodařil.");}
+ };
  reader.readAsText(file);
 }
-
-function clearAll(){
- confirmAction("Clear all application data?",
- "All notes and saved settings will be permanently deleted. A fresh welcome note will be created.",
- ()=>{
-  clearTimeout(state.saveTimer);
-  state.notes=[makeWelcome()];
-  state.activeId=state.notes[0].id;
-  state.dirty=false;
-  state.settings={
-   theme:"dark",accent:"#a78bfa",fontSize:15,
-   fontFamily:"mono",lineWidth:900,confirmDelete:true
-  };
-  state.filter="all";state.search="";
-  elements.search.value="";
-  persist();applySettings();renderAll();toast("Application data cleared.");
- },true);
-}
-
-function applySettings(){
- document.documentElement.dataset.theme=state.settings.theme;
- document.documentElement.style.setProperty("--accent",state.settings.accent);
- document.documentElement.style.setProperty("--font-size",state.settings.fontSize+"px");
- document.documentElement.style.setProperty("--editor-width",state.settings.lineWidth+"px");
- const families={
-  mono:'"SFMono-Regular",Consolas,"Liberation Mono",monospace',
-  system:'system-ui,-apple-system,"Segoe UI",sans-serif',
-  serif:'Georgia,"Times New Roman",serif'
- };
- document.documentElement.style.setProperty("--editor-font",families[state.settings.fontFamily]||families.mono);
- $("themeIcon").innerHTML=state.settings.theme==="dark"
-  ?'<path d="M12 3v2m0 14v2M3 12h2m14 0h2M5.6 5.6 7 7m10 10 1.4 1.4M18.4 5.6 17 7M7 17l-1.4 1.4"/><circle cx="12" cy="12" r="4"/>'
-  :'<path d="M20.9 13A9 9 0 0 1 11 3.1 9 9 0 1 0 20.9 13Z"/>';
-}
-
-function toggleTheme(){
- state.settings.theme=state.settings.theme==="dark"?"light":"dark";
- applySettings();persist();
-}
-
-function openSettings(){
- const s=state.settings;
- const body=document.createElement("div");
- body.innerHTML=`
- <div class="setting-row"><div><strong>Appearance</strong><small>Choose your interface theme</small></div>
- <select id="setTheme"><option value="dark">Dark mode</option><option value="light">Light mode</option></select></div>
- <div class="field"><label>Accent color</label><div class="color-options" id="colorOptions">
- ${["#a78bfa","#8b5cf6","#60a5fa","#34d399","#f472b6","#fb923c","#e879f9"].map(c=>`<button class="color-option" data-color="${c}" style="background:${c}" aria-label="Accent ${c}"></button>`).join("")}
- </div></div>
- <div class="field"><label for="setFontSize">Editor font size: <span id="fontSizeValue">${s.fontSize}px</span></label><input id="setFontSize" type="range" min="12" max="24" value="${s.fontSize}"></div>
- <div class="field"><label for="setFontFamily">Editor font family</label><select id="setFontFamily"><option value="mono">Monospace</option><option value="system">System</option><option value="serif">Serif</option></select></div>
- <div class="field"><label for="setWidth">Editor width: <span id="widthValue">${s.lineWidth}px</span></label><input id="setWidth" type="range" min="500" max="1200" step="50" value="${s.lineWidth}"></div>
- <div class="setting-row"><div><strong>Confirm before deleting</strong><small>Ask before permanent deletion</small></div><input id="setConfirm" type="checkbox" ${s.confirmDelete?"checked":""}></div>
- <hr style="border:0;border-top:1px solid var(--border);margin:18px 0">
- <div class="setting-row"><div><strong>Export all notes</strong><small>Create a JSON backup</small></div><button class="btn" id="exportBackup">Export</button></div>
- <div class="setting-row"><div><strong>Import backup</strong><small>Restore notes without overwriting</small></div><button class="btn" id="importBackup">Import</button></div>
- <div class="setting-row"><div><strong>Keyboard shortcuts</strong><small>See available commands</small></div><button class="btn" id="showShortcuts">View</button></div>
- <hr style="border:0;border-top:1px solid var(--border);margin:18px 0">
- <div class="setting-row"><div><strong style="color:var(--danger)">Clear all data</strong><small>Delete notes and reset settings</small></div><button class="btn danger" id="clearData">Clear</button></div>
- <div style="font-size:10px;color:var(--muted);text-align:center;margin-top:20px">Zyqnotes 1.0.0 · Created by Zyqraile</div>`;
- openModal({title:"Settings",description:"Personalize your Zyqnotes workspace.",body,actions:[{label:"Done",primary:true,run:closeModal}]});
- const $m=id=>body.querySelector("#"+id);
- $m("setTheme").value=s.theme;
- $m("setFontFamily").value=s.fontFamily;
- body.querySelectorAll("[data-color]").forEach(b=>{
-  b.classList.toggle("selected",b.dataset.color===s.accent);
-  b.addEventListener("click",()=>{
-   s.accent=b.dataset.color;applySettings();
-   body.querySelectorAll("[data-color]").forEach(x=>x.classList.toggle("selected",x===b));
-  });
- });
- $m("setTheme").addEventListener("change",e=>{s.theme=e.target.value;applySettings()});
- $m("setFontSize").addEventListener("input",e=>{
-  s.fontSize=Number(e.target.value);$m("fontSizeValue").textContent=s.fontSize+"px";applySettings();
- });
- $m("setFontFamily").addEventListener("change",e=>{s.fontFamily=e.target.value;applySettings()});
- $m("setWidth").addEventListener("input",e=>{
-  s.lineWidth=Number(e.target.value);$m("widthValue").textContent=s.lineWidth+"px";applySettings();
- });
- $m("setConfirm").addEventListener("change",e=>s.confirmDelete=e.target.checked);
- $m("exportBackup").addEventListener("click",exportBackup);
- $m("importBackup").addEventListener("click",()=>elements.importFile.click());
- $m("clearData").addEventListener("click",clearAll);
- $m("showShortcuts").addEventListener("click",openShortcuts);
-}
-
-function openShortcuts(){
- const body=document.createElement("div");
- body.className="shortcuts";
- const items=[
-  ["New note","Ctrl + N"],["Save now","Ctrl + S"],
-  ["Search","Ctrl + K"],["Close dialog","Escape"],
-  ["Indent","Tab"],["Unindent","Shift + Tab"]
- ];
- items.forEach(([name,key])=>{
-  const item=document.createElement("div");item.className="shortcut";
-  const label=document.createElement("span");label.textContent=name;
-  const k=document.createElement("kbd");k.textContent=key;
-  item.append(label,k);body.appendChild(item);
- });
- openModal({title:"Keyboard shortcuts",description:"Work faster with Zyqnotes.",body,actions:[{label:"Close",primary:true,run:closeModal}]});
-}
-
-function closeSidebar(){
- if(window.innerWidth<=850){
-  elements.sidebar.classList.add("collapsed");
-  elements.backdrop.classList.remove("open");
- }
-}
-
-function toggleSidebar(){
- if(window.innerWidth>850){
-  elements.sidebar.classList.toggle("collapsed");
- }else{
-  elements.sidebar.classList.toggle("collapsed");
-  elements.backdrop.classList.toggle("open",!elements.sidebar.classList.contains("collapsed"));
- }
-}
-
-function closeMenu(){
- elements.moreMenu.classList.remove("open");
-}
-
-function handleMenu(action){
- closeMenu();
- switch(action){
-  case "rename":renameNote();break;
-  case "delete":deleteNote();break;
-  case "duplicate":duplicateNote();break;
-  case "export-txt":exportNote("txt");break;
-  case "export-html":exportNote("html");break;
-  case "export-json":exportNote("json");break;
- }
-}
-
-elements.title.addEventListener("input",e=>updateNote("title",e.target.value));
-elements.content.addEventListener("input",e=>updateNote("content",e.target.value));
-
-elements.content.addEventListener("keydown",e=>{
- if(e.key!=="Tab")return;
- e.preventDefault();
- const area=elements.content;
- const start=area.selectionStart,end=area.selectionEnd;
- const value=area.value;
- const lineStart=value.lastIndexOf("\n",start-1)+1;
- if(e.shiftKey){
-  const line=value.slice(lineStart);
-  const match=line.match(/^( {1,4}|\t)/);
-  if(match){
-   area.setRangeText("",lineStart,lineStart+match[0].length,"start");
-   updateNote("content",area.value);
+function togglePreview(){
+ previewMode=!previewMode;
+ const doc=currentDocument();
+ if(!doc)return;
+ if(previewMode){
+  if(extension(doc.name)==="md"||extension(doc.name)==="markdown"){
+   const source=htmlToMarkdown($("editor"));
+   $("editor").innerHTML=markdownToHTML(source);
   }
+  $("previewBtn").classList.add("active");
  }else{
-  area.setRangeText("    ",start,end,"end");
-  updateNote("content",area.value);
+  $("previewBtn").classList.remove("active");
  }
+ $("editor").contentEditable=!previewMode;
+}
+$("editor").addEventListener("input",()=>{
+ scheduleSave();updateStats();
 });
-
-$("newNote").addEventListener("click",createNote);
-$("emptyCreate").addEventListener("click",()=>{
- if(state.search){state.search="";elements.search.value="";renderAll()}
- else createNote();
+$("filename").addEventListener("change",async()=>{
+ const doc=currentDocument();if(!doc)return;
+ const name=$("filename").value.trim();if(!name)return;
+ doc.name=name;doc.updatedAt=Date.now();
+ try{await persist();renderFiles();setStatus("Uloženo");}
+ catch{setStatus("Chyba ukládání");}
 });
-$("favoriteBtn").addEventListener("click",toggleFavorite);
-$("moreBtn").addEventListener("click",e=>{
- e.stopPropagation();
- elements.moreMenu.classList.toggle("open");
+document.querySelectorAll("[data-cmd]").forEach(button=>{
+ button.onclick=()=>command(button.dataset.cmd);
 });
-elements.moreMenu.addEventListener("click",e=>{
- const button=e.target.closest("[data-action]");
- if(button)handleMenu(button.dataset.action);
-});
-$("sidebarToggle").addEventListener("click",toggleSidebar);
-$("backdrop").addEventListener("click",closeSidebar);
-$("settingsBtn").addEventListener("click",openSettings);
-$("themeQuick").addEventListener("click",toggleTheme);
-$("sortNotes").addEventListener("click",()=>{
- state.sortNewest=!state.sortNewest;
- renderNotesList();
- toast(state.sortNewest?"Newest notes first.":"Oldest notes first.");
-});
-document.querySelectorAll("[data-filter]").forEach(button=>{
- button.addEventListener("click",()=>{
-  state.filter=button.dataset.filter;
-  renderNotesList();
- });
-});
-elements.search.addEventListener("input",e=>{
- state.search=e.target.value;
- renderAll();
-});
-elements.importFile.addEventListener("change",e=>{
- const file=e.target.files&&e.target.files[0];
- importBackup(file);
+$("blockFormat").onchange=e=>command("formatBlock",e.target.value);
+$("quoteBtn").onclick=()=>command("formatBlock","blockquote");
+$("linkBtn").onclick=()=>{
+ const url=prompt("Zadej adresu odkazu:");
+ if(url)command("createLink",url);
+};
+$("tableBtn").onclick=()=>insertHTML(
+ '<table><tbody><tr><th>Sloupec 1</th><th>Sloupec 2</th></tr><tr><td>Text</td><td>Text</td></tr></tbody></table><p><br></p>'
+);
+$("hrBtn").onclick=()=>insertHTML("<hr><p><br></p>");
+$("mdBtn").onclick=()=>{
+ const doc=currentDocument();if(!doc)return;
+ const markdown=htmlToMarkdown($("editor"));
+ download(markdown,doc.name.replace(/\.(txt|html?)$/i,"")+".md","text/markdown");
+};
+$("previewBtn").onclick=togglePreview;
+$("newBtn").onclick=newDialog;
+$("openBtn").onclick=()=>$("fileInput").click();
+$("importBtn").onclick=()=>$("fileInput").click();
+$("fileInput").onchange=e=>{
+ [...e.target.files].forEach(importFile);
  e.target.value="";
-});
-
-$("modalOverlay").addEventListener("click",e=>{
- if(e.target===$("modalOverlay"))closeModal();
-});
-
-document.addEventListener("click",e=>{
- if(!e.target.closest(".menu-wrap"))closeMenu();
-});
-
+};
+$("saveBtn").onclick=async()=>{
+ try{
+  await flushSave();
+  setStatus("Uloženo");
+  exportDocument();
+ }catch{setStatus("Chyba ukládání");}
+};
+$("exportBtn").onclick=exportDocument;
+$("search").oninput=renderFiles;
+$("themeBtn").onclick=()=>{
+ const dark=document.documentElement.dataset.theme==="dark";
+ document.documentElement.dataset.theme=dark?"light":"dark";
+ localStorage.setItem("zyq-theme",dark?"light":"dark");
+};
+$("menuBtn").onclick=()=>{
+ showModal(`
+ <h2>Dokument</h2>
+ <button class="btn" id="rename">Přejmenovat</button>
+ <button class="btn" id="delete">Smazat</button>
+ <button class="btn" id="export">Exportovat</button>
+ <div class="dialog-actions" style="margin-top:15px">
+ <button class="btn primary" id="close">Zavřít</button></div>`);
+ $("rename").onclick=()=>{closeModal();renameDialog();};
+ $("delete").onclick=()=>{closeModal();deleteDocument();};
+ $("export").onclick=()=>{closeModal();exportDocument();};
+ $("close").onclick=closeModal;
+};
+$("modal").onclick=e=>{if(e.target===$("modal"))closeModal();};
 document.addEventListener("keydown",e=>{
- const key=e.key.toLowerCase();
- const modifier=e.ctrlKey||e.metaKey;
- if(e.key==="Escape"){
-  closeModal();closeMenu();
-  return;
- }
- if(modifier&&key==="n"){
-  e.preventDefault();createNote();return;
- }
- if(modifier&&key==="s"){
-  e.preventDefault();saveNow();toast("Changes saved.");return;
- }
- if(modifier&&key==="k"){
+ if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="s"){
   e.preventDefault();
-  elements.search.focus();
-  elements.search.select();
-  return;
+  $("saveBtn").click();
  }
- if(e.key==="Escape"&&document.activeElement===elements.search){
-  elements.search.value="";state.search="";renderAll();
+ if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="n"){
+  e.preventDefault();newDialog();
  }
+ if(e.key==="Escape")closeModal();
 });
-
-window.addEventListener("beforeunload",e=>{
- if(state.dirty){
-  saveNow();
-  if(state.dirty){
-   e.preventDefault();
-   e.returnValue="";
+document.addEventListener("visibilitychange",()=>{
+ if(document.visibilityState==="hidden")flushSave().catch(()=>{});
+});
+window.addEventListener("pagehide",()=>{flushSave().catch(()=>{});});
+async function init(){
+ try{
+  database=await openDatabase();
+  documents=await dbAction("all");
+  documents.sort((a,b)=>b.updatedAt-a.updatedAt);
+  const theme=localStorage.getItem("zyq-theme")||"light";
+  document.documentElement.dataset.theme=theme;
+  if(!documents.length){
+   await createDoc("První dokument.md",
+    "<h1>Vítej v Zyqnotes</h1><p>Začni psát svůj první dokument.</p>");
+  }else{
+   activeId=documents[0].id;
+   renderEditor();
   }
+  setStatus("Uloženo");
+ }catch(e){
+  console.error(e);
+  setStatus("Chyba databáze");
+  alert("Nepodařilo se otevřít lokální úložiště.");
  }
-});
-
-window.addEventListener("resize",()=>{
- if(window.innerWidth>850){
-  elements.backdrop.classList.remove("open");
-  if(elements.sidebar.classList.contains("collapsed"))elements.sidebar.classList.remove("collapsed");
- }
-});
-
-loadData();
-state.activeId=state.notes.slice().sort((a,b)=>b.modifiedAt-a.modifiedAt)[0]?.id||null;
-renderAll();
-
-})();
+}
+init();
 </script>
 </body>
 </html>
